@@ -1,0 +1,225 @@
+import type { User } from "@supabase/supabase-js";
+import { createSupabaseUserClient } from "../Supabase/config.js";
+
+export const ALLOWED_COLLEGE_DOMAIN = "pec.edu.in";
+
+export type AllowedRole = "cr" | "club_head" | "club_member";
+
+export interface ProfileRecord {
+    SID: string;
+    id: string;
+    full_name: string | null;
+    email: string;
+    department: string | null;
+    user_type: string | null;
+    created_at: string | null;
+    academic_year: string | number | null;
+    group: string | null;
+}
+
+export interface RoleRecord {
+    sid: string;
+    role: AllowedRole | string;
+    community_id: string | null;
+}
+
+export type CollegeEmailValidationResult =
+    | {
+          ok: true;
+          email: string;
+      }
+    | {
+          ok: false;
+          status: 403;
+          code: "EMAIL_MISSING" | "EMAIL_NOT_VERIFIED" | "INVALID_EMAIL_DOMAIN";
+          message: string;
+      };
+
+export interface FirstTimeProfilePreparation {
+    draft: {
+        id: string;
+        email: string;
+        full_name: string | null;
+    };
+    missingRequiredFields: string[];
+    deferredNotes: string[];
+    canAutoCreateProfile: false;
+}
+
+export type ProfileLookupResult =
+    | {
+          isFirstTimeUser: true;
+          profile: null;
+          roles: [];
+      }
+    | {
+          isFirstTimeUser: false;
+          profile: ProfileRecord;
+          roles: RoleRecord[];
+      };
+
+export class AuthServiceError extends Error {
+    public readonly code: "PROFILE_LOOKUP_FAILED" | "ROLES_LOOKUP_FAILED";
+    public readonly status: 500;
+
+    constructor(
+        code: "PROFILE_LOOKUP_FAILED" | "ROLES_LOOKUP_FAILED",
+        message: string
+    ) {
+        super(message);
+        this.name = "AuthServiceError";
+        this.code = code;
+        this.status = 500;
+    }
+}
+
+export const extractDisplayName = (user: User): string | null => {
+    const metadata = user.user_metadata;
+    if (!metadata || typeof metadata !== "object") {
+        return null;
+    }
+
+    const fullName = metadata["full_name"];
+    if (typeof fullName === "string" && fullName.trim().length > 0) {
+        return fullName.trim();
+    }
+
+    const name = metadata["name"];
+    if (typeof name === "string" && name.trim().length > 0) {
+        return name.trim();
+    }
+
+    return null;
+};
+
+export const validateCollegeEmail = (user: User): CollegeEmailValidationResult => {
+    const rawEmail = user.email;
+    if (typeof rawEmail !== "string" || rawEmail.trim().length === 0) {
+        return {
+            ok: false,
+            status: 403,
+            code: "EMAIL_MISSING",
+            message: "No email address is associated with this account.",
+        };
+    }
+
+    // Supabase Auth sets email_confirmed_at only after the email is verified.
+    const metadataEmailVerified =
+        user.user_metadata && typeof user.user_metadata === "object"
+            ? user.user_metadata["email_verified"]
+            : undefined;
+
+    if (!user.email_confirmed_at || metadataEmailVerified === false) {
+        return {
+            ok: false,
+            status: 403,
+            code: "EMAIL_NOT_VERIFIED",
+            message: "Your email address must be verified before accessing Campus Community.",
+        };
+    }
+
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+    const parts = normalizedEmail.split("@");
+    const localPart = parts[0];
+    const domainPart = parts[1];
+
+    if (
+        parts.length !== 2 ||
+        !localPart ||
+        !domainPart ||
+        domainPart !== ALLOWED_COLLEGE_DOMAIN
+    ) {
+        return {
+            ok: false,
+            status: 403,
+            code: "INVALID_EMAIL_DOMAIN",
+            message: `Only verified @${ALLOWED_COLLEGE_DOMAIN} email addresses are allowed.`,
+        };
+    }
+
+    return {
+        ok: true,
+        email: normalizedEmail,
+    };
+};
+
+export const getProfileAndRoles = async (
+    accessToken: string,
+    authUserId: string
+): Promise<ProfileLookupResult> => {
+    // User-scoped client ensures existing Supabase RLS policies are enforced.
+    const userClient = createSupabaseUserClient(accessToken);
+
+    const { data: profile, error: profileError } = await userClient
+        .from("Profiles")
+        .select("SID, id, full_name, email, department, user_type, created_at, academic_year, group")
+        .eq("id", authUserId)
+        .maybeSingle<ProfileRecord>();
+
+    if (profileError) {
+        throw new AuthServiceError(
+            "PROFILE_LOOKUP_FAILED",
+            "Unable to look up the user profile. Check database configuration and RLS policies."
+        );
+    }
+
+    if (!profile) {
+        return {
+            isFirstTimeUser: true,
+            profile: null,
+            roles: [],
+        };
+    }
+
+    const { data: roles, error: rolesError } = await userClient
+        .from("Roles")
+        .select("sid, role, community_id")
+        .eq("sid", profile.SID)
+        .returns<RoleRecord[]>();
+
+    if (rolesError) {
+        throw new AuthServiceError(
+            "ROLES_LOOKUP_FAILED",
+            "Unable to retrieve assigned roles. Check database configuration and RLS policies."
+        );
+    }
+
+    return {
+        isFirstTimeUser: false,
+        profile,
+        roles: roles ?? [],
+    };
+};
+
+export const prepareFirstTimeProfileDraft = (
+    user: User,
+    verifiedEmail: string
+): FirstTimeProfilePreparation => {
+    const fullName = extractDisplayName(user);
+    const missingRequiredFields: string[] = [
+        "SID",
+        "department",
+        "user_type",
+        "academic_year",
+        "group",
+    ];
+
+    if (!fullName) {
+        missingRequiredFields.unshift("full_name");
+    }
+
+    return {
+        draft: {
+            id: user.id,
+            email: verifiedEmail,
+            full_name: fullName,
+        },
+        missingRequiredFields,
+        deferredNotes: [
+            "No profile row was created automatically because required institutional fields cannot be derived from Google OAuth.",
+            "Faculty SID handling is currently deferred and must be defined before automated faculty onboarding.",
+            "Roles cannot be self-assigned during signup; role assignment is an authorized administrative operation.",
+        ],
+        canAutoCreateProfile: false,
+    };
+};

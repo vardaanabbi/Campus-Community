@@ -24,16 +24,16 @@ export interface RoleRecord {
 }
 
 export type CollegeEmailValidationResult =
+    {
+        ok: true;
+        email: string;
+    }
     | {
-          ok: true;
-          email: string;
-      }
-    | {
-          ok: false;
-          status: 403;
-          code: "EMAIL_MISSING" | "EMAIL_NOT_VERIFIED" | "INVALID_EMAIL_DOMAIN";
-          message: string;
-      };
+        ok: false;
+        status: 403;
+        code: "EMAIL_MISSING" | "EMAIL_NOT_VERIFIED" | "INVALID_EMAIL_DOMAIN";
+        message: string;
+    };
 
 export interface FirstTimeProfilePreparation {
     draft: {
@@ -48,15 +48,17 @@ export interface FirstTimeProfilePreparation {
 
 export type ProfileLookupResult =
     | {
-          isFirstTimeUser: true;
-          profile: null;
-          roles: [];
-      }
+        isFirstTimeUser: true;
+        profile: null;
+        roles: [];
+    }
     | {
-          isFirstTimeUser: false;
-          profile: ProfileRecord;
-          roles: RoleRecord[];
-      };
+        isFirstTimeUser: false;
+        profile: ProfileRecord;
+        roles: RoleRecord[];
+    };
+
+// created a class for customized errors and also inherits error class
 
 export class AuthServiceError extends Error {
     public readonly code: "PROFILE_LOOKUP_FAILED" | "ROLES_LOOKUP_FAILED";
@@ -72,6 +74,8 @@ export class AuthServiceError extends Error {
         this.status = 500;
     }
 }
+
+// defined class and interfaces and exported them too , now writing a function that extract display name from user metadata
 
 export const extractDisplayName = (user: User): string | null => {
     const metadata = user.user_metadata;

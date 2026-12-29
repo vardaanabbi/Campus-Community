@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../Supabase/config.js";
 import { validateCollegeEmail } from "../Services/authService.js";
 
+// customized request interface to add custom properties
 export interface AuthenticatedRequest extends Request {
     authUser?: User;
     accessToken?: string;
@@ -11,6 +12,7 @@ export interface AuthenticatedRequest extends Request {
 
 const BEARER_HEADER_REGEX = /^Bearer\s+(\S+)$/i;
 
+// middleware 1 => checks if token is valid
 export const requireAuth = async (
     req: AuthenticatedRequest,
     res: Response,
@@ -27,8 +29,8 @@ export const requireAuth = async (
             return;
         }
 
-        const match = BEARER_HEADER_REGEX.exec(authHeader.trim());
-        const token = match?.[1];
+        const match = BEARER_HEADER_REGEX.exec(authHeader.trim()); // executes regex and returns an array wiht matched item and token (index 0 and 1 respectively) extracts token from header
+        const token = match?.[1]; // extracts token from array
         if (!token) {
             res.status(401).json({
                 success: false,
@@ -38,18 +40,18 @@ export const requireAuth = async (
             return;
         }
 
-        const { data, error } = await supabase.auth.getUser(token);
-        if (error || !data.user) {
+        const { data, error } = await supabase.auth.getUser(token); // fetches the user from db based on the token
+        if (error || !data.user) { // if there is an error or user is not found
             res.status(401).json({
                 success: false,
                 code: "INVALID_TOKEN",
-                message: "Invalid or expired authentication token.",
+                message: "Invalid or expired token.",
             });
             return;
         }
 
-        req.authUser = data.user;
-        req.accessToken = token;
+        req.authUser = data.user;   // req me user daal diya 
+        req.accessToken = token;    // req me token daal diya 
         next();
     } catch {
         res.status(500).json({
@@ -84,6 +86,6 @@ export const requireVerifiedCollegeEmail = (
         return;
     }
 
-    req.verifiedEmail = validation.email;
+    req.verifiedEmail = validation.email;   // if everything get right then we insert email into request 
     next();
 };

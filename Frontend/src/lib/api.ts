@@ -12,16 +12,16 @@ export const getApiBaseUrl = (): string => {
     return apiBaseUrl.trim().replace(/\/+$/, "");
 };
 
-export const apiClient = axios.create({
-    timeout: 15000,
+export const apiClient = axios.create({  //creating client of axios with some config
+    timeout: 15000,  // setting timeout for the request  , aborts if req takes longer than 15 sec 
     headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json", // tells server that req is of type json body 
     },
 });
 
-apiClient.interceptors.request.use((config) => {
-    if (!config.baseURL) {
-        config.baseURL = getApiBaseUrl();
+apiClient.interceptors.request.use((config) => {  // interceptor is something that runs before the request is sent / use this when u want to modify the req or add something to it before sending it 
+    if (!config.baseURL) {  // all the info before ending result is in config
+        config.baseURL = getApiBaseUrl(); // if baseURL is not set already set it to the baseURL from .env
     }
-    return config;
+    return config;  // always have to return the config after modification while using interceptors 
 });

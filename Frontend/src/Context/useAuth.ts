@@ -11,7 +11,7 @@ export interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const useAuth = (): AuthContextValue => {
-    const context = useContext(AuthContext);
+    const context = useContext(AuthContext);      // hook to access the context value
     if (!context) {
         throw new Error("useAuth must be used within an AuthProvider.");
     }

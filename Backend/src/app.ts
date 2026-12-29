@@ -6,8 +6,8 @@ const app = express();
 
 const configuredOrigins = process.env.FRONTEND_URL
     ? process.env.FRONTEND_URL.split(",")
-          .map((origin) => origin.trim())
-          .filter(Boolean)
+        .map((origin) => origin.trim())
+        .filter(Boolean)
     : ["http://localhost:5173", "http://127.0.0.1:5173"];
 
 app.use(
@@ -31,7 +31,7 @@ app.use("/api/auth", authRoutes);
 app.get("/", (_req, res) => {
     res.status(200).json({
         success: true,
-        message: "Campus Community API is running",
+        message: "Campus Community API is running fine !",
     });
 });
 

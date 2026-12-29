@@ -1,4 +1,13 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+    createClient,
+    type SupabaseClient,
+    type SupabaseClientOptions,
+} from "@supabase/supabase-js";
+import ws from "ws";   // for real time connecion an updates without refreshing the page 
+
+type RealtimeTransport = NonNullable<
+    NonNullable<SupabaseClientOptions<"public">["realtime"]>["transport"]
+>;
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -15,7 +24,11 @@ const serverAuthOptions = {
         autoRefreshToken: false,
         detectSessionInUrl: false,
     },
+    realtime: {
+        transport: ws as unknown as RealtimeTransport,
+    },
 };
+// servr side client 
 
 export const supabase: SupabaseClient = createClient(
     supabaseUrl,
@@ -23,6 +36,7 @@ export const supabase: SupabaseClient = createClient(
     serverAuthOptions
 );
 
+// user side client (created seerately for maintaining row level security by checking access token )
 export const createSupabaseUserClient = (accessToken: string): SupabaseClient => {
     return createClient(supabaseUrl, supabasePublishableKey, {
         ...serverAuthOptions,

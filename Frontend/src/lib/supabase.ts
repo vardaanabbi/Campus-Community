@@ -13,7 +13,7 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     auth: {
         flowType: "pkce",
         autoRefreshToken: true,
-        persistSession: true,
+        persistSession: true,  // so that a refresh does noyt  make the user log out . 
         detectSessionInUrl: true,
     },
 });

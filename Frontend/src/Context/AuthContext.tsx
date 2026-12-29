@@ -7,32 +7,33 @@ interface AuthProviderProps {
     children: ReactNode;
 }
 
-export const AuthProvider = ({ children }: AuthProviderProps) => {
+export const AuthProvider = ({ children }: AuthProviderProps) => {  // context provider
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
 
-    useEffect(() => {
+    useEffect(() => {  // mounting & unmounting in useffect 
         let isMounted = true;
 
         // onAuthStateChange emits INITIAL_SESSION after Supabase finishes restoring
         // any persisted session or processing an OAuth PKCE callback in the URL.
         const {
-            data: { subscription },
+            data: { subscription },  // format in which this listener returns data
         } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-            if (!isMounted) {
+            if (!isMounted) {  // if cmoponent is not mounted then do nothing ( prevents memory leak )
                 return;
             }
-            setSession(nextSession);
+            setSession(nextSession);  // updates latest session received by supabase
             setLoading(false);
         });
 
         return () => {
-            isMounted = false;
-            subscription.unsubscribe();
+            isMounted = false; // unmounting (memory leak prevention)
+            subscription.unsubscribe(); // unsubscribe from the onAuthStateChange listener
+            // matlab listener is removed , subscribe means listener attached 
         };
     }, []);
 
-    const value = useMemo<AuthContextValue>(
+    const value = useMemo<AuthContextValue>(  // for avoiding unnecessary re-creation of this object 
         () => ({
             user: session?.user ?? null,
             session,

@@ -4,9 +4,9 @@ import "./index.css";
 import App from "./App.tsx";
 import { AuthProvider } from "./Context/AuthContext";
 
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById("root")!).render(
     <StrictMode>
-        <AuthProvider>   // Context Provider
+        <AuthProvider>
             <App />
         </AuthProvider>
     </StrictMode>

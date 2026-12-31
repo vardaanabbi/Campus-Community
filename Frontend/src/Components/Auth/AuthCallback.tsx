@@ -11,7 +11,7 @@ import {
 
 type CallbackState =
     | { status: "loading" }
-    | { status: "authorized"; data: Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }> }
+    | { status: "authorized"; data: Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }> } // using extract we can extract particvular type of so many defined using union while configuring for typescript with some identical property for that type  
     | { status: "profile_required"; data: Extract<AuthVerifyResponse, { code: "PROFILE_REQUIRED" }> }
     | { status: "error"; error: ParsedAuthError };
 
@@ -66,7 +66,7 @@ const AuthCallback = () => {
         const accessToken = session?.access_token;
         if (!accessToken) {
             const timer = window.setTimeout(() => {
-                if (hasCompletedRef.current) { //  if the ref has been completed then return  
+                if (hasCompletedRef.current) { //  if the verification process auth has been completed then return  
                     return;
                 }
                 hasCompletedRef.current = true;  // process completed but no session found 
@@ -88,7 +88,7 @@ const AuthCallback = () => {
         const verify = async () => {
             try {
                 const result = await verifyAuthWithBackend(accessToken);
-                if (isCancelled) {
+                if (isCancelled) {  // useeffect completd or cancelled due to unmounting 
                     return;
                 }
 

@@ -48,61 +48,65 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-
 :root {
-  /* Base surfaces */
-  --background: #EAEAE7;
-  --foreground: #292D2B;
+  /* Campus Community – Student Portal UI Concept */
+  --background: #E9EEF4;
+  --foreground: #202432;
 
-  --card: #FFFFFF;
-  --card-foreground: #292D2B;
+  --card: #F8FAFD;
+  --card-foreground: #202432;
 
-  --popover: #FFFFFF;
-  --popover-foreground: #292D2B;
+  --popover: #F8FAFD;
+  --popover-foreground: #202432;
 
-  /* Primary - muted sage green */
-  --primary: #769783;
+  /* Primary - Indigo / Blue-Purple */
+  --primary: #515BCD;
   --primary-foreground: #FFFFFF;
 
   /* Secondary */
-  --secondary: #E2EBE4;
-  --secondary-foreground: #405B49;
+  --secondary: #E3E7F7;
+  --secondary-foreground: #3D45A8;
 
-  /* Muted surfaces */
-  --muted: #F2F3F0;
-  --muted-foreground: #858B87;
+  /* Muted surfaces & text */
+  --muted: #EFF3F8;
+  --muted-foreground: #747D8C;
 
   /* Accent */
-  --accent: #E5EDE6;
-  --accent-foreground: #405B49;
+  --accent: #E8ECF8;
+  --accent-foreground: #515BCD;
+
+  /* Secondary palette accents */
+  --accent-teal: #4D9B8B;
+  --accent-coral: #DD7763;
+  --accent-amber: #DFA551;
+  --accent-lavender: #897DE9;
 
   /* Utility */
-  --destructive: #C65B55;
-  --border: #E3E6E1;
-  --input: #E0E4DF;
-  --ring: #769783;
+  --destructive: #DD7763;
+  --border: #DCE3EE;
+  --input: #DCE3EE;
+  --ring: #515BCD;
 
   /* Charts */
-  --chart-1: #769783;
-  --chart-2: #A8C4AE;
-  --chart-3: #8EA9A1;
-  --chart-4: #D7CDAF;
-  --chart-5: #A5B0C1;
+  --chart-1: #515BCD;
+  --chart-2: #4D9B8B;
+  --chart-3: #897DE9;
+  --chart-4: #DFA551;
+  --chart-5: #DD7763;
 
   /* Shape */
-  --radius: 0.875rem;
+  --radius: 1rem;
 
   /* Sidebar */
-  --sidebar: #F3F4F0;
-  --sidebar-foreground: #292D2B;
-  --sidebar-primary: #769783;
+  --sidebar: #F8FAFD;
+  --sidebar-foreground: #202432;
+  --sidebar-primary: #515BCD;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E2EBE4;
-  --sidebar-accent-foreground: #405B49;
-  --sidebar-border: #E3E6E1;
-  --sidebar-ring: #769783;
+  --sidebar-accent: #EEF1FB;
+  --sidebar-accent-foreground: #515BCD;
+  --sidebar-border: #DCE3EE;
+  --sidebar-ring: #515BCD;
 }
-
 
 .dark {
   --background: oklch(0.145 0 0);
@@ -144,7 +148,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
 
   html {

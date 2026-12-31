@@ -19,7 +19,9 @@ export const requireAuth = async (
     next: NextFunction
 ): Promise<void> => {
     try {
-        const authHeader = req.headers.authorization;
+        console.log("1. requireAuth middleware reached");
+        const authHeader = req.headers.authorization;  // frontend se req ayu thriough verify with backend function 
+        console.log("2. Authorization header present:", !!authHeader);
         if (!authHeader) {
             res.status(401).json({
                 success: false,
@@ -40,8 +42,8 @@ export const requireAuth = async (
             return;
         }
 
-        const { data, error } = await supabase.auth.getUser(token); // fetches the user from db based on the token
-        if (error || !data.user) { // if there is an error or user is not found
+        const { data, error } = await supabase.auth.getUser(token); // checks if this ser has been issued a access token in auth.users table of supabase and is it valid ? 
+        if (error || !data.user) { // if there is no such token is issued
             res.status(401).json({
                 success: false,
                 code: "INVALID_TOKEN",
@@ -50,7 +52,7 @@ export const requireAuth = async (
             return;
         }
 
-        req.authUser = data.user;   // req me user daal diya 
+        req.authUser = data.user;  // metadata linked to tat access token it got during google auth  // req me user daal diya 
         req.accessToken = token;    // req me token daal diya 
         next();
     } catch {

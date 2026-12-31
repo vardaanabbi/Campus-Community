@@ -1,5 +1,6 @@
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../Middlewares/authMiddleware.js";
+import { getExtractedInfo } from "../Services/authService.js";
 import {
     AuthServiceError,
     extractDisplayName,
@@ -37,7 +38,8 @@ export const verifyAuth = async (
         if (lookup.isFirstTimeUser) {
             const profileOnboarding = prepareFirstTimeProfileDraft(
                 authUser,
-                verifiedEmail
+                verifiedEmail,
+                getExtractedInfo(authUser)
             );
 
             res.status(200).json({

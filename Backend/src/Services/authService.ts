@@ -15,6 +15,18 @@ export interface ProfileRecord {
     created_at: string | null;
     academic_year: string | number | null;
     group: string | null;
+    hosteler: boolean | null;
+    program: string | null;
+    profile_url: string | null;
+    google_profile_url: string | null;
+}
+
+
+export interface ExtractedInfo {
+    academic_year: string | null;
+    department: string | null;
+    program: string | null;
+    google_profile_url: string | null
 }
 
 export interface RoleRecord {
@@ -40,6 +52,10 @@ export interface FirstTimeProfilePreparation {
         id: string;
         email: string;
         full_name: string | null;
+        department: string | null;
+        academic_year: string | null;
+        program: string | null;
+        google_profile_url: string | null;
     };
     missingRequiredFields: string[];
     deferredNotes: string[];
@@ -96,6 +112,42 @@ export const extractDisplayName = (user: User): string | null => {
     return null;
 };
 
+export const extractProfileUrl = (user: User): string | null => {
+    const metadata = user.user_metadata;
+    if (!metadata || typeof metadata !== "object") {
+        return null;
+    }
+
+    const profileUrl = metadata["avatar_url"];
+    if (typeof profileUrl === "string" && profileUrl.trim().length > 0) {
+        return profileUrl.trim();
+    }
+
+    return null;
+}
+
+export const getExtractedInfo = (user: User): ExtractedInfo => {
+    const rawEmail = user.email;
+    const localPart = rawEmail?.split("@")[0];
+    const codeSegment = localPart?.split(".")[1];
+
+    const department =
+        codeSegment && codeSegment.length > 4 ? codeSegment.slice(4) : null;
+    const program =
+        codeSegment && codeSegment.length >= 2 ? codeSegment.slice(0, 2) : null;
+    const yearDigits =
+        codeSegment && codeSegment.length >= 4 ? codeSegment.slice(2, 4) : null;
+    const academic_year = yearDigits ? "20" + yearDigits : null;
+    const google_profile_url = extractProfileUrl(user);
+
+    return {
+        academic_year,
+        department,
+        program,
+        google_profile_url,
+    };
+};
+
 export const validateCollegeEmail = (user: User): CollegeEmailValidationResult => {
     const rawEmail = user.email;
     if (typeof rawEmail !== "string" || rawEmail.trim().length === 0) {
@@ -120,6 +172,8 @@ export const validateCollegeEmail = (user: User): CollegeEmailValidationResult =
             code: "EMAIL_NOT_VERIFIED",
             message: "Your email address must be verified before accessing Campus Community.",
         };
+
+        console.log(user.user_metadata)
     }
 
     const normalizedEmail = rawEmail.trim().toLowerCase();
@@ -156,11 +210,12 @@ export const getProfileAndRoles = async (
 
     const { data: profile, error: profileError } = await userClient
         .from("Profiles")
-        .select("SID, id, full_name, email, department, user_type, created_at, academic_year, group")
+        .select("SID, id, full_name, email, department, user_type, created_at, academic_year, group , hosteller , program , profile_url , google_profile_url")
         .eq("id", authUserId)
         .maybeSingle<ProfileRecord>();
 
-    if (profileError) {
+    if (profileError) {  // error agar koi clumn exist nhi krta ya fir rls policy fail ho jati hai 
+
         throw new AuthServiceError(
             "PROFILE_LOOKUP_FAILED",
             "Unable to look up the user profile. Check database configuration and RLS policies."
@@ -197,15 +252,16 @@ export const getProfileAndRoles = async (
 
 export const prepareFirstTimeProfileDraft = (
     user: User,
-    verifiedEmail: string
+    verifiedEmail: string,
+    ExtractedInfo: ExtractedInfo
 ): FirstTimeProfilePreparation => {
     const fullName = extractDisplayName(user);
     const missingRequiredFields: string[] = [
         "SID",
-        "department",
         "user_type",
-        "academic_year",
         "group",
+        "hosteler",
+        "profile_url",
     ];
 
     if (!fullName) {
@@ -215,8 +271,12 @@ export const prepareFirstTimeProfileDraft = (
     return {
         draft: {
             id: user.id,
+            academic_year: ExtractedInfo.academic_year,
+            department: ExtractedInfo.department,
+            program: ExtractedInfo.program,
             email: verifiedEmail,
             full_name: fullName,
+            google_profile_url: ExtractedInfo.google_profile_url
         },
         missingRequiredFields,
         deferredNotes: [

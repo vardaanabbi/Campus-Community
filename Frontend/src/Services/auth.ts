@@ -40,24 +40,24 @@ export interface ProfileOnboardingInfo {
 
 export type AuthVerifyResponse =
     | {
-          success: true;
-          authorized: true;
-          code: "AUTHENTICATED";
-          user: VerifiedAuthUser;
-          isFirstTimeUser: false;
-          profile: UserProfile;
-          roles: UserRole[];
-      }
+        success: true;
+        authorized: true;
+        code: "AUTHENTICATED";
+        user: VerifiedAuthUser;
+        isFirstTimeUser: false;
+        profile: UserProfile;
+        roles: UserRole[];
+    }
     | {
-          success: true;
-          authorized: true;
-          code: "PROFILE_REQUIRED";
-          user: VerifiedAuthUser;
-          isFirstTimeUser: true;
-          profile: null;
-          roles: [];
-          profileOnboarding: ProfileOnboardingInfo;
-      };
+        success: true;
+        authorized: true;
+        code: "PROFILE_REQUIRED";
+        user: VerifiedAuthUser;
+        isFirstTimeUser: true;
+        profile: null;
+        roles: [];
+        profileOnboarding: ProfileOnboardingInfo;
+    };
 
 export interface AuthErrorResponse {
     success: false;
@@ -100,7 +100,8 @@ export const verifyAuthWithBackend = async (
         headers: {
             Authorization: `Bearer ${accessToken}`,
         },
-    });
+    }
+    );
 
     return response.data;
 };

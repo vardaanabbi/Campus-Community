@@ -19,6 +19,10 @@ export interface UserProfile {
     created_at: string | null;
     academic_year: string | number | null;
     group: string | null;
+    hosteler?: boolean | null;
+    program?: string | null;
+    profile_url?: string | null;
+    google_profile_url?: string | null;
 }
 
 export interface UserRole {
@@ -32,6 +36,10 @@ export interface ProfileOnboardingInfo {
         id: string;
         email: string;
         full_name: string | null;
+        department: string | null;
+        academic_year: string | null;
+        program: string | null;
+        google_profile_url: string | null;
     };
     missingRequiredFields: string[];
     deferredNotes: string[];
@@ -101,6 +109,25 @@ export const verifyAuthWithBackend = async (
             Authorization: `Bearer ${accessToken}`,
         },
     }
+    );
+
+    return response.data;
+};
+
+export const registerProfileWithBackend = async (
+    accessToken: string,
+    sid: string
+): Promise<Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }>> => {
+    const response = await apiClient.post<
+        Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }>
+    >(
+        "/api/auth/register",
+        { sid },
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        }
     );
 
     return response.data;

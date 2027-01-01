@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CompleteRegistration from "./CompleteRegistration";
 import { useAuth } from "../../Context/useAuth";
 import {
     parseAuthVerifyError,
@@ -238,87 +239,23 @@ const AuthCallback = () => {
     }
 
     if (state.status === "profile_required") {
+        if (!session?.access_token) {
+            return null;
+        }
+
         return (
-            <main className={pageClass}>
-                <section className={cardClass}>
-                    <div className="mb-6 flex justify-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-primary">
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                className="h-7 w-7"
-                            >
-                                <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" />
-                                <path d="M8.5 12l2.3 2.3 4.7-4.7" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div className="space-y-2 text-center">
-                        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                            College account verified
-                        </h1>
-
-                        <p className="text-sm leading-6 text-muted-foreground">
-                            Your account is verified. We just need some
-                            additional information to set up your profile.
-                        </p>
-                    </div>
-
-                    <div className="mt-6 rounded-xl bg-muted p-4">
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                            Signed in as
-                        </p>
-                        <p className="mt-1 break-all text-sm font-medium text-foreground">
-                            {state.data.user.email}
-                        </p>
-                    </div>
-
-                    <div className="mt-4 space-y-3">
-                        <p className="text-sm font-semibold text-foreground">
-                            Missing information
-                        </p>
-
-                        <div className="flex flex-wrap gap-2">
-                            {state.data.profileOnboarding.missingRequiredFields.map(
-                                (field) => (
-                                    <span
-                                        key={field}
-                                        className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground"
-                                    >
-                                        {field}
-                                    </span>
-                                )
-                            )}
-                        </div>
-                    </div>
-
-                    {state.data.profileOnboarding.deferredNotes.length > 0 && (
-                        <div className="mt-5 space-y-2">
-                            {state.data.profileOnboarding.deferredNotes.map(
-                                (note) => (
-                                    <p
-                                        key={note}
-                                        className="text-xs leading-5 text-muted-foreground"
-                                    >
-                                        {note}
-                                    </p>
-                                )
-                            )}
-                        </div>
-                    )}
-
-                    <button
-                        className={`${buttonClass} mt-7`}
-                        onClick={handleReturnToSignIn}
-                        disabled={signingOut}
-                    >
-                        {signingOut ? "Signing out..." : "Sign out"}
-                    </button>
-                </section>
-            </main>
+            <CompleteRegistration
+                user={state.data.user}
+                draft={state.data.profileOnboarding.draft}
+                accessToken={session.access_token}
+                onSuccess={(authorizedResult) => {
+                    hasCompletedRef.current = true;
+                    setState({ status: "authorized", data: authorizedResult });
+                    navigate("/posts", { replace: true });
+                }}
+                onSignOut={handleReturnToSignIn}
+                signingOut={signingOut}
+            />
         );
     }
 

@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { verifyAuth } from "../Controllers/authController.js";
+import {
+    registerAuthProfile,
+    verifyAuth,
+} from "../Controllers/authController.js";
 import {
     requireAuth,
     requireVerifiedCollegeEmail,
@@ -8,5 +11,6 @@ import {
 const router = Router();
 
 router.get("/verify", requireAuth, requireVerifiedCollegeEmail, verifyAuth);
+router.post("/register", requireAuth, requireVerifiedCollegeEmail, registerAuthProfile);
 
 export default router;

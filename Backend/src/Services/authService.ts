@@ -23,10 +23,11 @@ export interface ProfileRecord {
 
 
 export interface ExtractedInfo {
+    sid: string | null;
     academic_year: string | null;
     department: string | null;
     program: string | null;
-    google_profile_url: string | null
+    google_profile_url: string | null;
 }
 
 export interface RoleRecord {
@@ -50,6 +51,7 @@ export type CollegeEmailValidationResult =
 export interface FirstTimeProfilePreparation {
     draft: {
         id: string;
+        sid: string | null;
         email: string;
         full_name: string | null;
         department: string | null;
@@ -76,18 +78,27 @@ export type ProfileLookupResult =
 
 // created a class for customized errors and also inherits error class
 
+export type AuthServiceErrorCode =
+    | "PROFILE_LOOKUP_FAILED"
+    | "ROLES_LOOKUP_FAILED"
+    | "MISSING_SID"
+    | "DUPLICATE_SID"
+    | "PROFILE_ALREADY_EXISTS"
+    | "PROFILE_CREATION_FAILED";
+
 export class AuthServiceError extends Error {
-    public readonly code: "PROFILE_LOOKUP_FAILED" | "ROLES_LOOKUP_FAILED";
-    public readonly status: 500;
+    public readonly code: AuthServiceErrorCode;
+    public readonly status: number;
 
     constructor(
-        code: "PROFILE_LOOKUP_FAILED" | "ROLES_LOOKUP_FAILED",
-        message: string
+        code: AuthServiceErrorCode,
+        message: string,
+        status = 500
     ) {
         super(message);
         this.name = "AuthServiceError";
         this.code = code;
-        this.status = 500;
+        this.status = status;
     }
 }
 
@@ -99,10 +110,13 @@ export const extractDisplayName = (user: User): string | null => {
         return null;
     }
 
-    const fullName = metadata["full_name"];
+    let fullName = metadata["full_name"];
     if (typeof fullName === "string" && fullName.trim().length > 0) {
-        return fullName.trim();
+        const [sid, ...namePart] = fullName.trim().split(/\s+/);
+        fullName = namePart.join(" ");
+        return fullName;
     }
+
 
     const name = metadata["name"];
     if (typeof name === "string" && name.trim().length > 0) {
@@ -111,6 +125,22 @@ export const extractDisplayName = (user: User): string | null => {
 
     return null;
 };
+
+export const extractSID = (user: User): string | null => {
+    const metadata = user.user_metadata;
+    if (!metadata || typeof metadata !== "object") {
+        return null;
+    }
+
+    const fullName = metadata["full_name"];
+    if (typeof fullName === "string" && fullName.trim().length > 0) {
+        const firstToken = fullName.trim().split(/\s+/)[0] ?? "";
+        const numericSid = firstToken.replace(/^[a-z]{2}/i, "");
+        return /^\d+$/.test(numericSid) ? numericSid : null;
+    }
+
+    return null;
+}
 
 export const extractProfileUrl = (user: User): string | null => {
     const metadata = user.user_metadata;
@@ -133,14 +163,28 @@ export const getExtractedInfo = (user: User): ExtractedInfo => {
 
     const department =
         codeSegment && codeSegment.length > 4 ? codeSegment.slice(4) : null;
-    const program =
+    let program =
         codeSegment && codeSegment.length >= 2 ? codeSegment.slice(0, 2) : null;
+    if (program == "bt") {
+        program = "b-tech"
+    }
+
+    else if (program === "mt") {
+        program = "m-tech"
+    }
+
+    else {
+        program = "phd"
+    }
+
     const yearDigits =
         codeSegment && codeSegment.length >= 4 ? codeSegment.slice(2, 4) : null;
     const academic_year = yearDigits ? "20" + yearDigits : null;
+    const sid = extractSID(user);
     const google_profile_url = extractProfileUrl(user);
 
     return {
+        sid,
         academic_year,
         department,
         program,
@@ -210,7 +254,7 @@ export const getProfileAndRoles = async (
 
     const { data: profile, error: profileError } = await userClient
         .from("Profiles")
-        .select("SID, id, full_name, email, department, user_type, created_at, academic_year, group , hosteller , program , profile_url , google_profile_url")
+        .select("SID, id, full_name, email, department, user_type, created_at, academic_year, group , hosteler , program , profile_url , google_profile_url")
         .eq("id", authUserId)
         .maybeSingle<ProfileRecord>();
 
@@ -253,16 +297,19 @@ export const getProfileAndRoles = async (
 export const prepareFirstTimeProfileDraft = (
     user: User,
     verifiedEmail: string,
-    ExtractedInfo: ExtractedInfo
+    extractedInfo: ExtractedInfo
 ): FirstTimeProfilePreparation => {
     const fullName = extractDisplayName(user);
     const missingRequiredFields: string[] = [
-        "SID",
         "user_type",
         "group",
         "hosteler",
         "profile_url",
     ];
+
+    if (!extractedInfo.sid) {
+        missingRequiredFields.unshift("SID");
+    }
 
     if (!fullName) {
         missingRequiredFields.unshift("full_name");
@@ -271,12 +318,13 @@ export const prepareFirstTimeProfileDraft = (
     return {
         draft: {
             id: user.id,
-            academic_year: ExtractedInfo.academic_year,
-            department: ExtractedInfo.department,
-            program: ExtractedInfo.program,
+            sid: extractedInfo.sid,
+            academic_year: extractedInfo.academic_year,
+            department: extractedInfo.department,
+            program: extractedInfo.program,
             email: verifiedEmail,
             full_name: fullName,
-            google_profile_url: ExtractedInfo.google_profile_url
+            google_profile_url: extractedInfo.google_profile_url
         },
         missingRequiredFields,
         deferredNotes: [
@@ -286,4 +334,119 @@ export const prepareFirstTimeProfileDraft = (
         ],
         canAutoCreateProfile: false,
     };
+};
+
+export const registerStudentProfile = async (
+    accessToken: string,
+    authUser: User,
+    verifiedEmail: string
+): Promise<ProfileRecord> => {
+    const trimmedSid = extractSID(authUser)?.trim() ?? "";
+    if (!trimmedSid) {
+        throw new AuthServiceError(
+            "MISSING_SID",
+            "Student ID (SID) could not be extracted from your Google account.",
+            400
+        );
+    }
+
+    // User-scoped client ensures Supabase RLS policies are enforced.
+    const userClient = createSupabaseUserClient(accessToken);
+
+    const { data: existingById, error: existingByIdError } = await userClient
+        .from("Profiles")
+        .select("SID")
+        .eq("id", authUser.id)
+        .maybeSingle<{ SID: string }>();
+
+    if (existingByIdError) {
+        throw new AuthServiceError(
+            "PROFILE_LOOKUP_FAILED",
+            "Unable to verify existing profile state. Check database configuration and RLS policies.",
+            500
+        );
+    }
+
+    if (existingById) {
+        throw new AuthServiceError(
+            "PROFILE_ALREADY_EXISTS",
+            "A profile is already registered for this account.",
+            409
+        );
+    }
+
+    const { data: existingBySid, error: existingBySidError } = await userClient
+        .from("Profiles")
+        .select("SID")
+        .eq("SID", trimmedSid)
+        .maybeSingle<{ SID: string }>();
+
+    if (existingBySidError) {
+        throw new AuthServiceError(
+            "PROFILE_LOOKUP_FAILED",
+            "Unable to verify Student ID availability. Check database configuration and RLS policies.",
+            500
+        );
+    }
+
+    if (existingBySid) {
+        throw new AuthServiceError(
+            "DUPLICATE_SID",
+            "This Student ID (SID) is already registered to another account.",
+            409
+        );
+    }
+
+    const extracted = getExtractedInfo(authUser);
+
+    const insertPayload = {
+        SID: trimmedSid,
+        id: authUser.id,
+        email: verifiedEmail,
+        full_name: extractDisplayName(authUser),
+        department: extracted.department,
+        academic_year: extracted.academic_year,
+        program: extracted.program,
+        google_profile_url: extracted.google_profile_url,
+        profile_url: null,
+        user_type: "student",
+        hosteler: false,
+        group: null,
+    };
+
+    const { data: createdProfile, error: insertError } = await userClient
+        .from("Profiles")
+        .insert(insertPayload)
+        .select(
+            "SID, id, full_name, email, department, user_type, created_at, academic_year, group, hosteler, program, profile_url, google_profile_url"
+        )
+        .single<ProfileRecord>();
+
+    if (insertError) {
+        console.log(insertError);
+        if (insertError.code === "23505") {
+            const detail = `${insertError.message} ${insertError.details ?? ""}`.toLowerCase();
+            if (detail.includes("(id)")) {
+                throw new AuthServiceError(
+                    "PROFILE_ALREADY_EXISTS",
+                    "A profile is already registered for this account.",
+                    409
+                );
+            }
+
+            throw new AuthServiceError(
+                "DUPLICATE_SID",
+                "This Student ID (SID) is already registered to another account.",
+                409
+            );
+        }
+        console.log(insertError);
+        throw new AuthServiceError(
+            "PROFILE_CREATION_FAILED",
+            "Unable to complete registration. Check database constraints and RLS insert policies.",
+            500
+        );
+    }
+
+    return createdProfile;
 };

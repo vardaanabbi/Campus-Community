@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "@/Components/Layout/Sidebar";
 import Topbar from "@/Components/Layout/Topbar";
@@ -17,6 +17,24 @@ const MainLayout = () => {
     const { pathname } = useLocation();
 
     const pageTitle = ROUTE_TITLES[pathname] ?? "Campus Community";
+
+    useEffect(() => {
+        if (pathname !== "/posts") {
+            return;
+        }
+
+        // Prevent navigating back out of the authenticated app to login/callback pages.
+        window.history.pushState(null, "", window.location.href);
+
+        const handlePopState = () => {
+            window.history.pushState(null, "", window.location.href);
+        };
+
+        window.addEventListener("popstate", handlePopState);
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, [pathname]);
 
     return (
         <div className="flex min-h-screen bg-background text-foreground">

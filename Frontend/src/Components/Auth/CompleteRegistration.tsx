@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState, type FormEvent } from "react";
 import {
     AlertCircle,
     CheckCircle2,
@@ -12,8 +11,6 @@ import {
 import campusIllustration from "@/assets/campus-illustration.svg";
 import UserAvatar from "@/Components/Common/UserAvatar";
 import { Button } from "@/Components/ui/button";
-import { Input } from "@/Components/ui/input";
-import { Label } from "@/Components/ui/label";
 import {
     parseAuthVerifyError,
     registerProfileWithBackend,
@@ -34,10 +31,6 @@ interface CompleteRegistrationProps {
     signingOut: boolean;
 }
 
-interface RegistrationFormValues {
-    sid: string;
-}
-
 const CompleteRegistration = ({
     user,
     draft,
@@ -46,36 +39,33 @@ const CompleteRegistration = ({
     onSignOut,
     signingOut,
 }: CompleteRegistrationProps) => {
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<ParsedAuthError | null>(null);
-
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<RegistrationFormValues>({
-        defaultValues: { sid: "" },
-    });
 
     const displayName = draft.full_name ?? user.fullName ?? "PEC Student";
     const profilePictureUrl = draft.google_profile_url ?? undefined;
+    const extractedSid = draft.sid?.trim() || null;
     const extractedTags = [
         draft.program?.toUpperCase(),
         draft.department?.toUpperCase(),
         draft.academic_year ? `Batch ${draft.academic_year}` : null,
     ].filter((tag): tag is string => Boolean(tag));
 
-    const onSubmit = async (values: RegistrationFormValues) => {
+    const handleConfirm = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!extractedSid) {
+            return;
+        }
+
         setSubmitError(null);
-        const trimmedSid = values.sid.trim();
+        setIsSubmitting(true);
 
         try {
-            const result = await registerProfileWithBackend(
-                accessToken,
-                trimmedSid
-            );
+            const result = await registerProfileWithBackend(accessToken);
             onSuccess(result);
         } catch (error) {
             setSubmitError(parseAuthVerifyError(error));
+            setIsSubmitting(false);
         }
     };
 
@@ -144,13 +134,13 @@ const CompleteRegistration = ({
                 </p>
             </aside>
 
-            {/* Right registration panel */}
+            {/* Right verification panel */}
             <section className="flex items-center justify-center px-4 py-8 sm:px-8 lg:col-span-7 lg:px-12 lg:py-12 xl:col-span-6">
                 <div className="w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-[0_12px_40px_rgba(32,36,50,0.08)] sm:p-9">
                     {/* Heading */}
                     <div className="space-y-1.5">
                         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                            Complete Your Registration
+                            Verify Your Information
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Just one more step to join your campus community.
@@ -197,48 +187,39 @@ const CompleteRegistration = ({
                         )}
                     </div>
 
-                    {/* Registration Form */}
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        noValidate
-                        className="mt-6 space-y-5"
-                    >
+                    {/* Read-only SID & Confirmation */}
+                    <form onSubmit={handleConfirm} className="mt-6 space-y-5">
                         <div className="space-y-2">
-                            <Label
-                                htmlFor="sid"
-                                className="text-sm font-semibold text-foreground"
-                            >
+                            <p className="text-sm font-semibold text-foreground">
                                 Student ID (SID)
-                            </Label>
-                            <div className="relative">
-                                <IdCard className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input
-                                    id="sid"
-                                    type="text"
-                                    autoComplete="off"
-                                    placeholder="Enter your Student ID"
-                                    disabled={isSubmitting || signingOut}
-                                    aria-invalid={Boolean(errors.sid)}
-                                    className="h-11 rounded-xl border-border bg-white pl-10 pr-4 text-sm text-foreground shadow-2xs transition-colors placeholder:text-muted-foreground hover:border-[#515BCD]/50 focus-visible:border-[#515BCD] focus-visible:ring-[#515BCD]/25 aria-invalid:border-[#DD7763] aria-invalid:ring-[#DD7763]/20"
-                                    {...register("sid", {
-                                        required:
-                                            "Student ID (SID) is required.",
-                                        validate: (value) =>
-                                            value.trim().length > 0 ||
-                                            "Student ID (SID) cannot be blank.",
-                                    })}
-                                />
-                            </div>
-                            {errors.sid && (
-                                <p
-                                    role="alert"
-                                    className="flex items-center gap-1.5 text-xs font-medium text-[#B95642]"
+                            </p>
+                            <div className="flex h-11 items-center gap-2.5 rounded-xl border border-border/80 bg-muted/60 px-3.5 text-sm">
+                                <IdCard className="size-4 shrink-0 text-muted-foreground" />
+                                <span
+                                    className={
+                                        extractedSid
+                                            ? "font-semibold tracking-wide text-foreground"
+                                            : "text-muted-foreground"
+                                    }
                                 >
-                                    <AlertCircle className="size-3.5 shrink-0" />
-                                    <span>{errors.sid.message}</span>
-                                </p>
-                            )}
+                                    {extractedSid ?? "Not available"}
+                                </span>
+                            </div>
                         </div>
+
+                        {!extractedSid && (
+                            <div
+                                role="alert"
+                                className="flex items-start gap-2.5 rounded-xl border border-[#DD7763]/35 bg-[#DD7763]/10 p-3.5 text-xs text-[#9E4230]"
+                            >
+                                <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#DD7763]" />
+                                <p className="font-medium">
+                                    Your Student ID (SID) could not be extracted
+                                    from your Google profile. Please try signing
+                                    in with your official @pec.edu.in account.
+                                </p>
+                            </div>
+                        )}
 
                         {submitError && (
                             <div
@@ -259,16 +240,16 @@ const CompleteRegistration = ({
 
                         <Button
                             type="submit"
-                            disabled={isSubmitting || signingOut}
+                            disabled={!extractedSid || isSubmitting || signingOut}
                             className="h-11 w-full rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm shadow-[#515BCD]/25 transition-all hover:bg-[#434CB8] hover:shadow-md hover:shadow-[#515BCD]/30 focus-visible:ring-3 focus-visible:ring-[#515BCD]/40 disabled:opacity-60"
                         >
                             {isSubmitting ? (
                                 <>
                                     <Loader2 className="size-4 animate-spin" />
-                                    <span>Completing Registration...</span>
+                                    <span>Setting up your profile...</span>
                                 </>
                             ) : (
-                                "Complete Registration"
+                                "Looks Good , Let's Go !"
                             )}
                         </Button>
                     </form>

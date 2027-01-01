@@ -23,10 +23,11 @@ export interface ProfileRecord {
 
 
 export interface ExtractedInfo {
+    sid: string | null;
     academic_year: string | null;
     department: string | null;
     program: string | null;
-    google_profile_url: string | null
+    google_profile_url: string | null;
 }
 
 export interface RoleRecord {
@@ -50,6 +51,7 @@ export type CollegeEmailValidationResult =
 export interface FirstTimeProfilePreparation {
     draft: {
         id: string;
+        sid: string | null;
         email: string;
         full_name: string | null;
         department: string | null;
@@ -108,10 +110,13 @@ export const extractDisplayName = (user: User): string | null => {
         return null;
     }
 
-    const fullName = metadata["full_name"];
+    let fullName = metadata["full_name"];
     if (typeof fullName === "string" && fullName.trim().length > 0) {
-        return fullName.trim();
+        const [sid, ...namePart] = fullName.trim().split(/\s+/);
+        fullName = namePart.join(" ");
+        return fullName;
     }
+
 
     const name = metadata["name"];
     if (typeof name === "string" && name.trim().length > 0) {
@@ -120,6 +125,22 @@ export const extractDisplayName = (user: User): string | null => {
 
     return null;
 };
+
+export const extractSID = (user: User): string | null => {
+    const metadata = user.user_metadata;
+    if (!metadata || typeof metadata !== "object") {
+        return null;
+    }
+
+    const fullName = metadata["full_name"];
+    if (typeof fullName === "string" && fullName.trim().length > 0) {
+        const firstToken = fullName.trim().split(/\s+/)[0] ?? "";
+        const numericSid = firstToken.replace(/^[a-z]{2}/i, "");
+        return /^\d+$/.test(numericSid) ? numericSid : null;
+    }
+
+    return null;
+}
 
 export const extractProfileUrl = (user: User): string | null => {
     const metadata = user.user_metadata;
@@ -159,9 +180,11 @@ export const getExtractedInfo = (user: User): ExtractedInfo => {
     const yearDigits =
         codeSegment && codeSegment.length >= 4 ? codeSegment.slice(2, 4) : null;
     const academic_year = yearDigits ? "20" + yearDigits : null;
+    const sid = extractSID(user);
     const google_profile_url = extractProfileUrl(user);
 
     return {
+        sid,
         academic_year,
         department,
         program,
@@ -274,16 +297,19 @@ export const getProfileAndRoles = async (
 export const prepareFirstTimeProfileDraft = (
     user: User,
     verifiedEmail: string,
-    ExtractedInfo: ExtractedInfo
+    extractedInfo: ExtractedInfo
 ): FirstTimeProfilePreparation => {
     const fullName = extractDisplayName(user);
     const missingRequiredFields: string[] = [
-        "SID",
         "user_type",
         "group",
         "hosteler",
         "profile_url",
     ];
+
+    if (!extractedInfo.sid) {
+        missingRequiredFields.unshift("SID");
+    }
 
     if (!fullName) {
         missingRequiredFields.unshift("full_name");
@@ -292,12 +318,13 @@ export const prepareFirstTimeProfileDraft = (
     return {
         draft: {
             id: user.id,
-            academic_year: ExtractedInfo.academic_year,
-            department: ExtractedInfo.department,
-            program: ExtractedInfo.program,
+            sid: extractedInfo.sid,
+            academic_year: extractedInfo.academic_year,
+            department: extractedInfo.department,
+            program: extractedInfo.program,
             email: verifiedEmail,
             full_name: fullName,
-            google_profile_url: ExtractedInfo.google_profile_url
+            google_profile_url: extractedInfo.google_profile_url
         },
         missingRequiredFields,
         deferredNotes: [
@@ -312,14 +339,13 @@ export const prepareFirstTimeProfileDraft = (
 export const registerStudentProfile = async (
     accessToken: string,
     authUser: User,
-    verifiedEmail: string,
-    rawSid: unknown
+    verifiedEmail: string
 ): Promise<ProfileRecord> => {
-    const trimmedSid = typeof rawSid === "string" ? rawSid.trim() : "";
+    const trimmedSid = extractSID(authUser)?.trim() ?? "";
     if (!trimmedSid) {
         throw new AuthServiceError(
             "MISSING_SID",
-            "Student ID (SID) is required.",
+            "Student ID (SID) could not be extracted from your Google account.",
             400
         );
     }

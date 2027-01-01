@@ -34,6 +34,7 @@ export interface UserRole {
 export interface ProfileOnboardingInfo {
     draft: {
         id: string;
+        sid: string | null;
         email: string;
         full_name: string | null;
         department: string | null;
@@ -115,14 +116,13 @@ export const verifyAuthWithBackend = async (
 };
 
 export const registerProfileWithBackend = async (
-    accessToken: string,
-    sid: string
+    accessToken: string
 ): Promise<Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }>> => {
     const response = await apiClient.post<
         Extract<AuthVerifyResponse, { code: "AUTHENTICATED" }>
     >(
         "/api/auth/register",
-        { sid },
+        {},
         {
             headers: {
                 Authorization: `Bearer ${accessToken}`,

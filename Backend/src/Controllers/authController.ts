@@ -46,7 +46,7 @@ export const verifyAuth = async (
             res.status(200).json({
                 success: true,
                 authorized: true,
-                code: "PROFILE_REQUIRED",
+                code: "PROFILE_REQUIRED", // first time visit 
                 user: verifiedUserPayload,
                 isFirstTimeUser: true,
                 profile: null,
@@ -100,14 +100,11 @@ export const registerAuthProfile = async (
         return;
     }
 
-    const body = req.body as { sid?: unknown } | undefined;
-
     try {
         const profile = await registerStudentProfile(
             accessToken,
             authUser,
-            verifiedEmail,
-            body?.sid
+            verifiedEmail
         );
 
         res.status(201).json({

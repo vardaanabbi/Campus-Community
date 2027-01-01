@@ -259,85 +259,91 @@ const AuthCallback = () => {
         );
     }
 
-    return (
-        <main className={pageClass}>
-            <section className={cardClass}>
-                <div className="mb-6 flex justify-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-primary">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            className="h-7 w-7"
-                        >
-                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                        </svg>
-                    </div>
-                </div>
+    // casse left : already existsing user : navigate to / posts 
+    if (state.status === "authorized") {
+        navigate("/posts", { replace: true });
+    }
 
-                <div className="space-y-2 text-center">
-                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                        Authentication verified
-                    </h1>
 
-                    <p className="text-sm leading-6 text-muted-foreground">
-                        You're successfully signed in to Campus Community.
-                    </p>
-                </div>
+    //     return (
+    //         <main className={pageClass}>
+    //             <section className={cardClass}>
+    //                 <div className="mb-6 flex justify-center">
+    //                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-primary">
+    //                         <svg
+    //                             viewBox="0 0 24 24"
+    //                             fill="none"
+    //                             stroke="currentColor"
+    //                             strokeWidth="1.8"
+    //                             className="h-7 w-7"
+    //                         >
+    //                             <path d="M5 12.5l4.5 4.5L19 7.5" />
+    //                         </svg>
+    //                     </div>
+    //                 </div>
 
-                <div className="mt-7 space-y-4 rounded-xl bg-muted p-4">
-                    <div>
-                        <p className="text-xs font-medium text-muted-foreground">
-                            College email
-                        </p>
-                        <p className="mt-1 break-all text-sm font-medium text-foreground">
-                            {state.data.user.email}
-                        </p>
-                    </div>
+    //                 <div className="space-y-2 text-center">
+    //                     <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    //                         Authentication verified
+    //                     </h1>
 
-                    <div className="border-t border-border pt-3">
-                        <p className="text-xs font-medium text-muted-foreground">
-                            Student ID
-                        </p>
-                        <p className="mt-1 text-sm font-medium text-foreground">
-                            {state.data.profile.SID}
-                        </p>
-                    </div>
+    //                     <p className="text-sm leading-6 text-muted-foreground">
+    //                         You're successfully signed in to Campus Community.
+    //                     </p>
+    //                 </div>
 
-                    <div className="border-t border-border pt-3">
-                        <p className="text-xs font-medium text-muted-foreground">
-                            Assigned roles
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                            {state.data.roles.length > 0 ? (
-                                state.data.roles.map((role) => (
-                                    <span
-                                        key={role.role}
-                                        className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-medium capitalize text-secondary-foreground"
-                                    >
-                                        {role.role}
-                                    </span>
-                                ))
-                            ) : (
-                                <span className="text-sm text-muted-foreground">
-                                    None
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                </div>
+    //                 <div className="mt-7 space-y-4 rounded-xl bg-muted p-4">
+    //                     <div>
+    //                         <p className="text-xs font-medium text-muted-foreground">
+    //                             College email
+    //                         </p>
+    //                         <p className="mt-1 break-all text-sm font-medium text-foreground">
+    //                             {state.data.user.email}
+    //                         </p>
+    //                     </div>
 
-                <button
-                    className={`${buttonClass} mt-6`}
-                    onClick={handleReturnToSignIn}
-                    disabled={signingOut}
-                >
-                    {signingOut ? "Signing out..." : "Sign out"}
-                </button>
-            </section>
-        </main>
-    );
+    //                     <div className="border-t border-border pt-3">
+    //                         <p className="text-xs font-medium text-muted-foreground">
+    //                             Student ID
+    //                         </p>
+    //                         <p className="mt-1 text-sm font-medium text-foreground">
+    //                             {state.data.profile.SID}
+    //                         </p>
+    //                     </div>
+
+    //                     <div className="border-t border-border pt-3">
+    //                         <p className="text-xs font-medium text-muted-foreground">
+    //                             Assigned roles
+    //                         </p>
+    //                         <div className="mt-2 flex flex-wrap gap-2">
+    //                             {state.data.roles.length > 0 ? (
+    //                                 state.data.roles.map((role) => (
+    //                                     <span
+    //                                         key={role.role}
+    //                                         className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-medium capitalize text-secondary-foreground"
+    //                                     >
+    //                                         {role.role}
+    //                                     </span>
+    //                                 ))
+    //                             ) : (
+    //                                 <span className="text-sm text-muted-foreground">
+    //                                     None
+    //                                 </span>
+    //                             )}
+    //                         </div>
+    //                     </div>
+    //                 </div>
+
+    //                 <button
+    //                     className={`${buttonClass} mt-6`}
+    //                     onClick={handleReturnToSignIn}
+    //                     disabled={signingOut}
+    //                 >
+    //                     {signingOut ? "Signing out..." : "Sign out"}
+    //                 </button>
+    //             </section>
+    //         </main>
+    //     );
 };
 
 export default AuthCallback;

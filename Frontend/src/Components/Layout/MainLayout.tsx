@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import PageContainer from "@/Components/Layout/PageContainer";
 import Sidebar from "@/Components/Layout/Sidebar";
 import Topbar from "@/Components/Layout/Topbar";
 
@@ -37,23 +38,21 @@ const MainLayout = () => {
     }, [pathname]);
 
     return (
-        <div className="flex min-h-screen bg-background text-foreground">
+        <div className="flex min-h-screen bg-[#E9EEF4] text-[#202432] lg:h-screen lg:gap-4 lg:overflow-hidden lg:p-4">
             <Sidebar
                 mobileOpen={mobileMenuOpen}
                 onCloseMobile={() => setMobileMenuOpen(false)}
             />
 
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="portal-workspace flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-white/90 lg:shadow-[0_18px_50px_-20px_rgba(32,36,50,0.12)]">
                 <Topbar
                     title={pageTitle}
                     onOpenMobileMenu={() => setMobileMenuOpen(true)}
                 />
 
-                <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-                    <div className="mx-auto w-full max-w-4xl">
-                        <Outlet />
-                    </div>
-                </main>
+                <PageContainer>
+                    <Outlet />
+                </PageContainer>
             </div>
         </div>
     );

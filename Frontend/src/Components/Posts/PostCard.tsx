@@ -1,5 +1,6 @@
 import { Calendar, FileText, Image as ImageIcon } from "lucide-react";
-import CategoryBadge from "@/Components/Common/CategoryBadge";
+import CategoryBadge, { type PostCategory } from "@/Components/Common/CategoryBadge";
+import SurfaceCard, { type SurfaceCardVariant } from "@/Components/Common/SurfaceCard";
 import UserAvatar from "@/Components/Common/UserAvatar";
 import type { PostItem } from "@/data/mockPosts";
 import { cn } from "@/lib/utils";
@@ -14,9 +15,19 @@ const ROLE_BADGE_STYLES: Record<PostItem["authorRole"], string> = {
     "Club Head": "bg-[#DD7763]/14 text-[#B5513D]",
 };
 
+const CARD_VARIANT_BY_CATEGORY: Record<PostCategory, SurfaceCardVariant> = {
+    Announcement: "primary",
+    Event: "teal",
+    "General Update": "default",
+};
+
 const PostCard = ({ post }: PostCardProps) => {
     return (
-        <article className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-shadow hover:shadow-md sm:p-6">
+        <SurfaceCard
+            variant={CARD_VARIANT_BY_CATEGORY[post.category]}
+            interactive
+            className="p-5 sm:p-6"
+        >
             {/* Header: Author + Community + Category */}
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -27,7 +38,7 @@ const PostCard = ({ post }: PostCardProps) => {
                     />
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-sm font-semibold text-foreground">
+                            <span className="truncate text-sm font-semibold text-[#202432]">
                                 {post.authorName}
                             </span>
                             <span
@@ -39,8 +50,8 @@ const PostCard = ({ post }: PostCardProps) => {
                                 {post.authorRole}
                             </span>
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-                            <span className="truncate font-medium text-foreground/75">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#747D8C]">
+                            <span className="truncate font-medium text-[#202432]/75">
                                 {post.communityName}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -57,10 +68,10 @@ const PostCard = ({ post }: PostCardProps) => {
 
             {/* Body */}
             <div className="mt-4 space-y-2">
-                <h2 className="text-base font-semibold leading-snug text-foreground sm:text-lg">
+                <h2 className="text-base font-semibold leading-snug text-[#202432] sm:text-lg">
                     {post.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-[#747D8C]">
                     {post.content}
                 </p>
             </div>
@@ -69,31 +80,31 @@ const PostCard = ({ post }: PostCardProps) => {
             {post.attachment && (
                 <div className="mt-4">
                     {post.attachment.type === "image" ? (
-                        <div className="overflow-hidden rounded-xl border border-border/70 bg-gradient-to-br from-[#515BCD]/10 via-[#897DE9]/10 to-[#4D9B8B]/15 p-4">
+                        <div className="overflow-hidden rounded-2xl border border-[#D6DFEC]/80 bg-white/75 p-4 backdrop-blur-xs">
                             <div className="flex items-center gap-3">
-                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#4D9B8B] shadow-xs">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#4D9B8B]/14 text-[#367A6C]">
                                     <ImageIcon className="size-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium text-foreground">
+                                    <p className="truncate text-sm font-medium text-[#202432]">
                                         {post.attachment.name}
                                     </p>
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-[#747D8C]">
                                         {post.attachment.meta}
                                     </p>
                                 </div>
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-muted/70 px-4 py-3">
-                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#515BCD]/12 text-[#515BCD]">
+                        <div className="flex items-center gap-3 rounded-2xl border border-[#D6DFEC]/80 bg-white/75 px-4 py-3 backdrop-blur-xs">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#515BCD]/12 text-[#515BCD]">
                                 <FileText className="size-4" />
                             </div>
                             <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-foreground">
+                                <p className="truncate text-sm font-medium text-[#202432]">
                                     {post.attachment.name}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-xs text-[#747D8C]">
                                     {post.attachment.meta}
                                 </p>
                             </div>
@@ -101,7 +112,7 @@ const PostCard = ({ post }: PostCardProps) => {
                     )}
                 </div>
             )}
-        </article>
+        </SurfaceCard>
     );
 };
 

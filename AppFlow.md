@@ -27,3 +27,5 @@ In backend , updated router by adding a Post method req to api/auth/register rou
 navigate me path ke saath we ca ass a setting that is replace : true object whic blocks going back from that page 
 
 For my Profile section : kuch nhi we got session , loading statae and othe rinfop useAuth hook , user id from session , then we used useeffect to fetch user profile from db , inside fetch profile function first we check if user exists or not through supabase and if exists then we according to the cases rendered the UI conditionally . That's it , values came from db of that user . 
+
+deployed application backend on render , frontend on vercel and db on supabase . 

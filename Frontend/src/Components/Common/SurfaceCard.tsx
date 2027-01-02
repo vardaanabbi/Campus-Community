@@ -40,7 +40,7 @@ const SurfaceCard = ({
                 "rounded-3xl border p-6 transition-all duration-200",
                 VARIANT_CLASSES[variant],
                 interactive &&
-                    "hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-12px_rgba(32,36,50,0.12)]",
+                    "hover:border-[#BAC7DC] hover:shadow-[0_14px_34px_-12px_rgba(32,36,50,0.12)]",
                 className
             )}
         >

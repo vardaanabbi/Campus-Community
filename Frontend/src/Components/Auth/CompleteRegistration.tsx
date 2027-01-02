@@ -2,13 +2,13 @@ import { useState, type FormEvent } from "react";
 import {
     AlertCircle,
     CheckCircle2,
-    GraduationCap,
     IdCard,
     Loader2,
     LogOut,
     Mail,
 } from "lucide-react";
 import campusIllustration from "@/assets/campus-illustration.svg";
+import logo from "@/assets/logo.png";
 import UserAvatar from "@/Components/Common/UserAvatar";
 import { Button } from "@/Components/ui/button";
 import {
@@ -85,8 +85,12 @@ const CompleteRegistration = ({
 
                 {/* Top Brand */}
                 <div className="relative z-10 flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-xs">
-                        <GraduationCap className="size-5 text-white" />
+                    <div className="flex size-10 items-center justify-center rounded-2xl bg-white/95 ring-1 ring-white/40 shadow-xs">
+                        <img
+                            src={logo}
+                            alt="Campus Community logo"
+                            className="size-7 object-contain"
+                        />
                     </div>
                     <div className="leading-tight">
                         <p className="text-base font-bold tracking-tight">

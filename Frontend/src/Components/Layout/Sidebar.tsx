@@ -1,7 +1,6 @@
 import {
     CalendarDays,
     Clock,
-    GraduationCap,
     Inbox,
     User,
     Users,
@@ -10,6 +9,7 @@ import {
 import UserAvatar from "@/Components/Common/UserAvatar";
 import NavigationItem from "@/Components/Layout/NavigationItem";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 interface SidebarProps {
     mobileOpen: boolean;
@@ -45,8 +45,12 @@ const Sidebar = ({ mobileOpen, onCloseMobile }: SidebarProps) => {
                 {/* Brand Header */}
                 <div className="flex items-center justify-between px-1.5 pb-6">
                     <div className="flex items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#515BCD] to-[#897DE9] text-white shadow-[0_8px_20px_-6px_rgba(81,91,205,0.65)] ring-1 ring-white/20">
-                            <GraduationCap className="size-5" />
+                        <div className="flex size-10 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+                            <img
+                                src={logo}
+                                alt="Campus Community logo"
+                                className="size-7 object-contain"
+                            />
                         </div>
                         <div className="leading-tight">
                             <p className="text-sm font-bold tracking-tight text-white">

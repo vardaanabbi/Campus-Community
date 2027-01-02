@@ -20,7 +20,7 @@ const PostsPage = () => {
                     <PostFeed posts={MOCK_POSTS} />
                 </div>
 
-                <aside className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+                <aside className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:sticky lg:top-24 lg:col-span-4 lg:grid-cols-1">
                     <SurfaceCard variant="lavender" interactive>
                         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5E52BA]">
                             <Sparkles className="size-3.5" />

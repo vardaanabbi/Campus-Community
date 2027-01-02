@@ -2,10 +2,10 @@ import { createContext, useContext } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 
 export interface AuthContextValue {
-    user: User | null;
-    session: Session | null;
-    loading: boolean;
-    isAuthenticated: boolean;
+    user: User | null;        // user data
+    session: Session | null;    // session data
+    loading: boolean;           // checking loading state ( it's true initially and becomes false when session is loaded )
+    isAuthenticated: boolean;   // checking authentication state ( it's true when user is logged in )
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);

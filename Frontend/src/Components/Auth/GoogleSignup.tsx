@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GraduationCap } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 import { signInWithGoogle } from "../../Services/auth.ts";
 
@@ -38,8 +38,12 @@ const GoogleSignup = () => {
         <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10">
             <Card className="w-full max-w-md shadow-lg">
                 <CardHeader className="items-center space-y-4 text-center">
-                    <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                        <GraduationCap className="size-8" />
+                    <div className="flex size-14 items-center justify-center rounded-2xl border border-[#515BCD]/20 bg-[#515BCD]/10">
+                        <img
+                            src={logo}
+                            alt="Campus Community logo"
+                            className="size-10 object-contain"
+                        />
                     </div>
 
                     <div className="space-y-2">

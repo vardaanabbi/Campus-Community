@@ -49,7 +49,7 @@
 }
 
 :root {
-  /* Campus Community – Student Portal UI Concept */
+  /* Campus Community – Student Portal Design System */
   --background: #E9EEF4;
   --foreground: #202432;
 
@@ -83,8 +83,8 @@
 
   /* Utility */
   --destructive: #DD7763;
-  --border: #DCE3EE;
-  --input: #DCE3EE;
+  --border: #D6DFEC;
+  --input: #D6DFEC;
   --ring: #515BCD;
 
   /* Charts */
@@ -97,14 +97,14 @@
   /* Shape */
   --radius: 1rem;
 
-  /* Sidebar */
-  --sidebar: #F8FAFD;
-  --sidebar-foreground: #202432;
+  /* Dark Charcoal/Graphite Sidebar Tokens */
+  --sidebar: #1B1F2B;
+  --sidebar-foreground: #F4F6FA;
   --sidebar-primary: #515BCD;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EEF1FB;
-  --sidebar-accent-foreground: #515BCD;
-  --sidebar-border: #DCE3EE;
+  --sidebar-accent: #272D3E;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #515BCD;
 }
 
@@ -153,5 +153,40 @@
 
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  .portal-workspace {
+    background:
+      radial-gradient(900px 420px at 95% -10%, rgba(137, 125, 233, 0.08), transparent 65%),
+      radial-gradient(700px 360px at 0% 100%, rgba(77, 155, 139, 0.06), transparent 60%),
+      linear-gradient(180deg, #F8FAFD 0%, #F2F6FB 100%);
+  }
+
+  .portal-btn-primary {
+    background: linear-gradient(135deg, #515BCD 0%, #6A6FE0 60%, #897DE9 100%);
+    border: 1px solid rgba(137, 125, 233, 0.55);
+    box-shadow:
+      0 8px 20px -6px rgba(81, 91, 205, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .portal-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #4852C4 0%, #5F65D8 60%, #7D70E3 100%);
+    box-shadow:
+      0 10px 24px -6px rgba(81, 91, 205, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .portal-btn-secondary {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FC 100%);
+    border: 1px solid rgba(32, 36, 50, 0.22);
+    box-shadow: 0 2px 8px -2px rgba(32, 36, 50, 0.08);
+  }
+
+  .portal-btn-secondary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EBF0F8 100%);
+    border-color: rgba(32, 36, 50, 0.38);
   }
 }

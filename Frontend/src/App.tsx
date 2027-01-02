@@ -4,6 +4,7 @@ import AuthCallback from "./Components/Auth/AuthCallback";
 import MainLayout from "./Components/Layout/MainLayout";
 import CreatePostPage from "./Pages/CreatePostPage";
 import PostsPage from "./Pages/PostsPage";
+import ProfilePage from "./Pages/ProfilePage";
 import SectionPlaceholderPage from "./Pages/SectionPlaceholderPage";
 
 function App() {
@@ -45,15 +46,7 @@ function App() {
               />
             }
           />
-          <Route
-            path="/profile"
-            element={
-              <SectionPlaceholderPage
-                title="Profile"
-                description="Manage your student details and community roles."
-              />
-            }
-          />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Routes>
     </BrowserRouter>
